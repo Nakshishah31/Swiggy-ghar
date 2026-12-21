@@ -14,6 +14,7 @@ Swiggy Ghar is a full-stack prototype for meal subscriptions for students at Nir
 - Subscription pause/resume, day-skip controls, and meal counters.
 - Order placement, automatic cutoff picks, delivery-stage tracking, and meal ratings.
 - A responsive demo UI with a live activity/system view.
+- The shared demo account is reset whenever the app page is opened or reloaded.
 - A replaceable MCP adapter: simulated by default, with an unfinished real-client skeleton.
 
 ## Requirements
@@ -80,7 +81,7 @@ Requests default to the `demo` user. Set the `x-user-id` header to use a separat
 curl -H "x-user-id: student-2" http://localhost:3000/api/state
 ```
 
-This header is only a demo convenience; it is **not authentication**.
+This header is only a demo convenience; it is **not authentication**. The browser UI uses the shared `demo` account, so opening or reloading it resets that account for everyone using the demo.
 
 ## MCP configuration
 

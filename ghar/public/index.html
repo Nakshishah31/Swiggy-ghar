@@ -61,7 +61,7 @@ async function placeMeal(id,slot=activeSlot){const r=await api("POST","/api/orde
 async function cutoff(slot=activeSlot){const r=await api("POST","/api/orders/cutoff",{seed,slot,date:selectedDay});if(!r.error){selections[slot]=r.order?.meal?.id||selected;toast(slot+" cutoff handled automatically");go(profile.slot==="Both"?2:3)}}
 async function pause(){await api("POST","/api/subscription/pause",{paused:!state.paused});load()}
 async function skip(date){await api("POST","/api/subscription/skip",{date,skip:!state.skips[date]});load()}
-async function reset(){await api("POST","/api/reset");profile=null;step=0;selected=null;selectedDay=null;selections={Lunch:null,Dinner:null};activeSlot="Lunch";load()}
+async function reset(){const r=await api("POST","/api/reset");if(r.error){toast(r.error);return}profile=null;step=0;selected=null;selectedDay=null;selections={Lunch:null,Dinner:null};activeSlot="Lunch";await load()}
 async function rate(n){await api("POST","/api/orders/rating",{rating:n});load()}
 function dayPicker(){return `<label class="label">Pick a day · menu changes daily</label><div class="chips">${state.days.map(d=>`<button class="chip ${selectedDay===d?'on':''}" onclick="selectDay('${d}')">${d}</button>`).join("")}</div>`}
 function menuCards(){const orderable=selectedDay===state.days[0];return opts.map(m=>`<div class="card ${selected===m.id?'selected':''} ${orderable?'':'preview'}" ${orderable?`onclick="selected=${m.id};draw()"`:'aria-disabled="true"'}>${thali(m.id)}<div class="cardText"><div class="cardTitle">${m.name}</div><div class="cardMeta">${m.kitchen}</div>${m.jain?'<span class="tag">Jain</span>':m.veg?'<span class="tag">Vegetarian</span>':'<span class="tag">Non-veg</span>'}<span class="tag">Spice ${m.spice}/3</span></div></div>`).join("")}
@@ -92,7 +92,7 @@ function view(){
 }
 function draw(){if(!state||state.error)return;const tabs=[["👤","Profile"],["🧾","Plans"],["🍛","Today"],["🛵","Track"],["⚙","Manage"]];$("nav").innerHTML=tabs.map((t,i)=>`<button class="${step===i?'active':''}" ${i>1&&!state.plan?'disabled':''} onclick="go(${i})"><span>${t[0]}</span>${t[1]}</button>`).join("");$("planStrip").textContent=state.plan?`${state.plan.name} · ${state.plan.meals?state.left+" meals left":"pay per meal"}`:"Set up your food profile";$("view").innerHTML=view();$("leftMetric").textContent=state.stats.left??"–";$("savedMetric").textContent="₹"+state.stats.saved;$("batchMetric").textContent=state.order?"24":"24";$("log").innerHTML=state.log.length?state.log.map(l=>`<div class="logRow ${l.kind}"><em>${l.kind==="mcp"?"MCP":l.kind==="own"?"GHAR":"SIM"}</em><span>${l.text}</span></div>`).join(""):`<div class="logRow"><em>READY</em><span>Complete the demo flow to see MCP and Ghar actions.</span></div>`}
 setInterval(()=>{if(state?.order&&state.order.stage<3)load()},1800);
-(async()=>{plans=await api("GET","/api/plans");load()})();
+(async()=>{const availablePlans=await api("GET","/api/plans");if(availablePlans.error)return;plans=availablePlans;await reset()})();
 </script>
 </body>
 </html>
